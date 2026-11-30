@@ -1060,7 +1060,7 @@
         },
         {
           "refId": "S2",
-          "expr": "(sum(increase(stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=\"CONFIRMED\"}[5m]))) or vector(0/0)",
+          "expr": "(sum(clamp_min(stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=\"CONFIRMED\"} - (stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=\"CONFIRMED\"} offset 5m or stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=\"CONFIRMED\"} * 0), 0))) or vector(0/0)",
           "legendFormat": "Saga_value_1",
           "datasource": {
             "type": "prometheus",
@@ -1072,7 +1072,7 @@
         },
         {
           "refId": "S3",
-          "expr": "(sum(increase(stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=~\"FAILED|EXPIRED\"}[5m]))) or vector(0/0)",
+          "expr": "(sum(clamp_min(stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=~\"FAILED|EXPIRED\"} - (stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=~\"FAILED|EXPIRED\"} offset 5m or stockdrop_saga_transitions_total{service=\"OrderCommandService\",to=~\"FAILED|EXPIRED\"} * 0), 0))) or vector(0/0)",
           "legendFormat": "Saga_value_2",
           "datasource": {
             "type": "prometheus",
@@ -1084,7 +1084,7 @@
         },
         {
           "refId": "S4",
-          "expr": "(sum(increase(stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"}[5m]))) or vector(0/0)",
+          "expr": "(sum(clamp_min(stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} - (stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} offset 5m or stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} * 0), 0))) or vector(0/0)",
           "legendFormat": "Saga_value_3",
           "datasource": {
             "type": "prometheus",
@@ -9834,7 +9834,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(from,to)(increase(stockdrop_saga_transitions_total{service=\"OrderCommandService\"}[5m]))",
+          "expr": "sum by(from,to)(clamp_min(stockdrop_saga_transitions_total{service=\"OrderCommandService\"} - (stockdrop_saga_transitions_total{service=\"OrderCommandService\"} offset 5m or stockdrop_saga_transitions_total{service=\"OrderCommandService\"} * 0), 0))",
           "legendFormat": "{{from}} → {{to}}",
           "datasource": {
             "type": "prometheus",
@@ -9938,7 +9938,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by(step)(increase(stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"}[5m]))",
+          "expr": "sum by(step)(clamp_min(stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} - (stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} offset 5m or stockdrop_saga_compensations_total{service=\"OrderCommandService\",outcome=\"success\"} * 0), 0))",
           "legendFormat": "{{step}}",
           "datasource": {
             "type": "prometheus",
