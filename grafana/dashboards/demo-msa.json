@@ -9665,7 +9665,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "count by(consumergroup,topic)(kafka_consumergroup_lag{consumergroup=~\"$consumergroup\",topic=~\"$topic\"} < 0)",
+          "expr": "count by(consumergroup,topic)(kafka_consumergroup_lag{consumergroup=~\"$consumergroup\",topic=~\"$topic\"} < 0) or on() label_replace(label_replace(0 * count(kafka_consumergroup_lag{consumergroup=~\"$consumergroup\",topic=~\"$topic\"}), \"consumergroup\", \"음수 lag 없음\", \"\", \"\"), \"topic\", \"정상\", \"\", \"\")",
           "legendFormat": "{{consumergroup}} / {{topic}}",
           "datasource": {
             "type": "prometheus",
