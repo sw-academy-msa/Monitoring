@@ -1,151 +1,63 @@
 groups:
   - name: stockdrop-demo-inventory
     interval: 15s
+    # 있어야 할 서버는 node 작업(EC2 SD, running 서버만)에서 풀별로 만든다. 서버 ID를 적지 않으므로 교체와 증감을 자동으로 따라간다.
+    # node up 값이 0이어도(서버는 running인데 exporter만 죽은 경우) 시계열은 있으므로 기대 대상에 남는다.
+    # 풀과 서비스의 대응만 고정한다. 서비스가 다른 풀로 옮겨지면 아래 매핑을 고친다.
     rules:
+      # general 풀
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="general"})
         labels:
-          ec2_instance_id: i-07df32ccd033ba280
-          pool: query
-          service: AIService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-0bf35d9454bf365d2
-          pool: query
-          service: AIService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-066898d31eb95f4fa
-          pool: general
           service: AccountService
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="general"})
         labels:
-          ec2_instance_id: i-07cf7b1dee0574a20
-          pool: general
-          service: AccountService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-066898d31eb95f4fa
-          pool: general
           service: CouponService
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="general"})
         labels:
-          ec2_instance_id: i-07cf7b1dee0574a20
-          pool: general
-          service: CouponService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-066898d31eb95f4fa
-          pool: general
-          service: Eureka
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-07cf7b1dee0574a20
-          pool: general
-          service: Eureka
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-066898d31eb95f4fa
-          pool: general
-          service: Gateway
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-07cf7b1dee0574a20
-          pool: general
-          service: Gateway
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-066898d31eb95f4fa
-          pool: general
           service: NotificationService
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="general"})
         labels:
-          ec2_instance_id: i-07cf7b1dee0574a20
-          pool: general
-          service: NotificationService
+          service: Gateway
+      # Eureka는 AZ별 고정 ENI가 붙은 general 서버에서만 뜬다. general 3번째 증설 서버에는 Eureka가 없으므로
+      # general이 3대 이상이 되면 기대값이 실제보다 커진다. 2대 기준에서는 맞다.
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="general"})
         labels:
-          ec2_instance_id: i-006b4b1e4469beaf5
-          pool: purchase
-          service: OrderCommandService
+          service: Eureka
+      # purchase 풀
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="purchase"})
         labels:
-          ec2_instance_id: i-0ccd953f925ea2b11
-          pool: purchase
-          service: OrderCommandService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-07df32ccd033ba280
-          pool: query
-          service: OrderQueryService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-0bf35d9454bf365d2
-          pool: query
-          service: OrderQueryService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-07df32ccd033ba280
-          pool: query
-          service: PaymentService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-0bf35d9454bf365d2
-          pool: query
-          service: PaymentService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-006b4b1e4469beaf5
-          pool: purchase
-          service: ProductCommandService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-0ccd953f925ea2b11
-          pool: purchase
-          service: ProductCommandService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-07df32ccd033ba280
-          pool: query
-          service: ProductQueryService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-0bf35d9454bf365d2
-          pool: query
-          service: ProductQueryService
-      - record: demo_instance_expected
-        expr: vector(1)
-        labels:
-          ec2_instance_id: i-006b4b1e4469beaf5
-          pool: purchase
           service: PurchaseGateway
       - record: demo_instance_expected
-        expr: vector(1)
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="purchase"})
         labels:
-          ec2_instance_id: i-0ccd953f925ea2b11
-          pool: purchase
-          service: PurchaseGateway
+          service: OrderCommandService
+      - record: demo_instance_expected
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="purchase"})
+        labels:
+          service: ProductCommandService
+      # query 풀
+      - record: demo_instance_expected
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="query"})
+        labels:
+          service: ProductQueryService
+      - record: demo_instance_expected
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="query"})
+        labels:
+          service: OrderQueryService
+      - record: demo_instance_expected
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="query"})
+        labels:
+          service: PaymentService
+      - record: demo_instance_expected
+        expr: group by(pool,ec2_instance_id)(up{job="node",pool="query"})
+        labels:
+          service: AIService
       - record: demo:instance_scrape_up
         expr: max by(service,ec2_instance_id)(up{job=~"AIService|AccountService|CouponService|Eureka|Gateway|NotificationService|OrderCommandService|OrderQueryService|PaymentService|ProductCommandService|ProductQueryService|PurchaseGateway"})
       - record: demo:instance_health_up
