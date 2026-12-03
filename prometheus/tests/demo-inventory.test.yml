@@ -345,7 +345,7 @@ tests:
         eval_time: 120s
         exp_samples: []
 
-  # 4) 풀에 서버가 1대뿐이면 기대 1
+  # 4) 기준 기대 대수 2: purchase 1대면 1/2(비율 0.5), general과 query는 0대여도 0/2(비율 0), 12개 서비스 모두 기대 2
   - interval: 15s
     input_series:
       - series: 'up{job="node",instance="i-0bbb0000000000001:9100",pool="purchase",ec2_instance_id="i-0bbb0000000000001"}'
@@ -369,20 +369,181 @@ tests:
       - series: 'up{job="ProductCommandService-health",service="ProductCommandService",ec2_instance_id="i-0bbb0000000000001"}'
         values: '1+0x8'
     promql_expr_test:
-      - expr: demo:service_expected{service=~"PurchaseGateway|OrderCommandService|ProductCommandService"}
+      - expr: demo:service_expected
         eval_time: 60s
         exp_samples:
+          - labels: 'demo:service_expected{service="AccountService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="CouponService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="NotificationService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="Gateway"}'
+            value: 2
+          - labels: 'demo:service_expected{service="Eureka"}'
+            value: 2
           - labels: 'demo:service_expected{service="PurchaseGateway"}'
-            value: 1
+            value: 2
           - labels: 'demo:service_expected{service="OrderCommandService"}'
-            value: 1
+            value: 2
           - labels: 'demo:service_expected{service="ProductCommandService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="ProductQueryService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="OrderQueryService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="PaymentService"}'
+            value: 2
+          - labels: 'demo:service_expected{service="AIService"}'
+            value: 2
+      - expr: demo:service_ready
+        eval_time: 60s
+        exp_samples:
+          - labels: 'demo:service_ready{service="AccountService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="CouponService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="NotificationService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="Gateway"}'
+            value: 0
+          - labels: 'demo:service_ready{service="Eureka"}'
+            value: 0
+          - labels: 'demo:service_ready{service="PurchaseGateway"}'
             value: 1
-      - expr: demo:service_ready_ratio{service="OrderCommandService"}
+          - labels: 'demo:service_ready{service="OrderCommandService"}'
+            value: 1
+          - labels: 'demo:service_ready{service="ProductCommandService"}'
+            value: 1
+          - labels: 'demo:service_ready{service="ProductQueryService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="OrderQueryService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="PaymentService"}'
+            value: 0
+          - labels: 'demo:service_ready{service="AIService"}'
+            value: 0
+      - expr: demo:service_ready_ratio{service=~"OrderCommandService|AccountService|PaymentService"}
         eval_time: 60s
         exp_samples:
           - labels: 'demo:service_ready_ratio{service="OrderCommandService"}'
-            value: 1
-      - expr: demo:service_expected{service="AccountService"}
+            value: 0.5
+          - labels: 'demo:service_ready_ratio{service="AccountService"}'
+            value: 0
+          - labels: 'demo:service_ready_ratio{service="PaymentService"}'
+            value: 0
+      - expr: demo_instance_expected{service="OrderCommandService"}
         eval_time: 60s
-        exp_samples: []
+        exp_samples:
+          - labels: 'demo_instance_expected{service="OrderCommandService",pool="purchase",ec2_instance_id="i-0bbb0000000000001"}'
+            value: 1
+
+  # 5) 실제 서버가 2보다 많으면 많은 쪽을 따른다: query 3대면 3/3
+  - interval: 15s
+    input_series:
+      - series: 'up{job="node",instance="i-0ccc0000000000001:9100",pool="query",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="node",instance="i-0ccc0000000000002:9100",pool="query",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="node",instance="i-0ccc0000000000003:9100",pool="query",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="ProductQueryService-health",service="ProductQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="OrderQueryService-health",service="OrderQueryService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService",service="PaymentService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService",service="PaymentService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService",service="PaymentService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="PaymentService-health",service="PaymentService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService",service="AIService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000001"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService",service="AIService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000002"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService",service="AIService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'probe_success{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+      - series: 'up{job="AIService-health",service="AIService",ec2_instance_id="i-0ccc0000000000003"}'
+        values: '1+0x8'
+    promql_expr_test:
+      - expr: demo:service_expected{service=~"ProductQueryService|OrderQueryService|PaymentService|AIService"}
+        eval_time: 60s
+        exp_samples:
+          - labels: 'demo:service_expected{service="ProductQueryService"}'
+            value: 3
+          - labels: 'demo:service_expected{service="OrderQueryService"}'
+            value: 3
+          - labels: 'demo:service_expected{service="PaymentService"}'
+            value: 3
+          - labels: 'demo:service_expected{service="AIService"}'
+            value: 3
+      - expr: demo:service_ready{service=~"ProductQueryService|OrderQueryService|PaymentService|AIService"}
+        eval_time: 60s
+        exp_samples:
+          - labels: 'demo:service_ready{service="ProductQueryService"}'
+            value: 3
+          - labels: 'demo:service_ready{service="OrderQueryService"}'
+            value: 3
+          - labels: 'demo:service_ready{service="PaymentService"}'
+            value: 3
+          - labels: 'demo:service_ready{service="AIService"}'
+            value: 3
+      - expr: demo:service_ready_ratio{service="PaymentService"}
+        eval_time: 60s
+        exp_samples:
+          - labels: 'demo:service_ready_ratio{service="PaymentService"}'
+            value: 1
