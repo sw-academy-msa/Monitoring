@@ -58,6 +58,55 @@ groups:
         expr: group by(pool,ec2_instance_id)(up{job="node",pool="query"})
         labels:
           service: AIService
+      # 서비스별 기준 기대 대수 2. 풀 서버가 0대여도 12개 서비스가 모두 기대 2로 나오도록 서비스 목록 기준 벡터를 둔다.
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: AccountService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: CouponService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: NotificationService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: Gateway
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: Eureka
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: PurchaseGateway
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: OrderCommandService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: ProductCommandService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: ProductQueryService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: OrderQueryService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: PaymentService
+      - record: demo_service_expected_min
+        expr: vector(2)
+        labels:
+          service: AIService
       - record: demo:instance_scrape_up
         expr: max by(service,ec2_instance_id)(up{job=~"AIService|AccountService|CouponService|Eureka|Gateway|NotificationService|OrderCommandService|OrderQueryService|PaymentService|ProductCommandService|ProductQueryService|PurchaseGateway"})
       - record: demo:instance_health_up
@@ -65,9 +114,10 @@ groups:
       - record: demo:instance_ready
         expr: ((demo:instance_scrape_up * on(service,ec2_instance_id) demo:instance_health_up) * on(service,ec2_instance_id) group_left(pool) demo_instance_expected) or on(service,ec2_instance_id) (0 * demo_instance_expected)
       - record: demo:service_ready
-        expr: sum by(service)(demo:instance_ready)
+        expr: sum by(service)(demo:instance_ready) or on(service) (0 * demo_service_expected_min)
+      # 기대 대수는 max(실제 running 서버 수, 2). 1대인 풀은 1/2(노랑), 0대인 풀은 0/2(빨강), 3대면 3/3으로 보인다.
       - record: demo:service_expected
-        expr: sum by(service)(demo_instance_expected)
+        expr: clamp_min(sum by(service)(demo_instance_expected), 2) or on(service) demo_service_expected_min
       - record: demo:observation_available
         expr: max(up{job=~".*-health"})
       - record: demo:service_ready_ratio
